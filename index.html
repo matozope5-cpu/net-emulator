@@ -40,7 +40,7 @@
     <div><h1>My SMS</h1><p class="sub">Local SMS sending test</p></div>
   </header>
 
-  <form id="smsForm">
+  <form id="smsForm" autocomplete="off">
     <label for="phone">Recipient phone number</label>
     <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
            placeholder="+2547XXXXXXXX" required>
@@ -82,6 +82,11 @@
   const sendBtn = document.getElementById("sendBtn");
   const statusBox = document.getElementById("status");
 
+  // Browsers restore form control state on reload, which overrides the HTML
+  // `checked` attribute. Force the 1-second default on every load.
+  const oneSec = form.querySelector('input[name="delay"][value="1"]');
+  if (oneSec) oneSec.checked = true;
+
   phone.value = localStorage.getItem("mySmsLastPhone") || "";
   token.value = localStorage.getItem("mySmsToken") || "";
 
@@ -116,7 +121,7 @@
 
     const to = phone.value.trim();
     const body = message.value.trim();
-    const delay = Number(new FormData(form).get("delay") || 3);
+    const delay = Number(new FormData(form).get("delay") || 1);
 
     if (!to || !body) return status("Enter a phone number and message.", "err");
 
